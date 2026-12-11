@@ -1,0 +1,4 @@
+ 1891537 private_data/sp500_stocks.csv
+  617832 output/real_data/cleaned_daily.csv
+   29526 output/real_data/monthly_summary.csv
+ 2538895 total

@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+.env
+.aws/
+.docker/
+*.pem
+*.key
+*.zip
+output/
+data/*.csv
+!data/sample_prices.csv
+private_data/
