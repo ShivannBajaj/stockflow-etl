@@ -82,8 +82,35 @@ docker run --rm --network none -v "$PWD/private_data:/app/data:ro" -v "$PWD/outp
 
 The original dataset and its processed outputs are not included in the repository.
 
+## Run from GitHub Container Registry
+
+The Docker image is available on GitHub Container Registry with the version tag `v1.0.1`. It supports both AMD64 and ARM64.
+
+Run the pipeline without building the image:
+
+```bash
+mkdir -p output
+docker run --rm --network none -v "$PWD/output:/app/output" ghcr.io/shivannbajaj/stockflow-etl:v1.0.1
+```
+
+The sample data is included in the image. The output files are saved in the host's `output/` directory.
+
+Registry information and execution results are included in `evidence/ghcr/`.
+
+## AWS EC2 Execution
+
+The published image was also tested on an AWS EC2 t3.micro instance running Ubuntu 26.04 LTS with Docker.
+
+The instance was launched using the scripts provided in Class 09. The pipeline was run using the same published image on the AMD64 architecture.
+
+Both generated CSV files matched the expected sample outputs.
+
+The execution environment, output files and run metrics are included in `evidence/ec2/`.
+
+The EC2 instance was terminated after the results were retrieved.
+
 ## Credits
 
 - Data: S&P 500 Stocks dataset by Andrew M. V. on Kaggle.
 - Course references: DS 2022, Class 09 and Lab 09.
-- AI assistance: Claude Code was used as a teaching assistant and to assist with code development, debugging, and documentation.
+- AI assistance: Claude Code and ChatGPT were used as teaching assistants and to assist with code development, debugging, and documentation.
