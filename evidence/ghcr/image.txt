@@ -1,0 +1,26 @@
+Name:      ghcr.io/shivannbajaj/stockflow-etl:v1.0.1
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:b76b5da39006f017c34378c0e12215ad55b1c93feb8a83d7efd325fc664bac93
+           
+Manifests: 
+  Name:        ghcr.io/shivannbajaj/stockflow-etl:v1.0.1@sha256:24bda497dd984b7c18289b8873803e7c5fd8dcd19378a9c3878fcc3aa149594c
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+               
+  Name:        ghcr.io/shivannbajaj/stockflow-etl:v1.0.1@sha256:9a27de40ab349dd0783d530ad98b124f69158bfaa748f6159bd10fc20e8e15b9
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64
+               
+  Name:        ghcr.io/shivannbajaj/stockflow-etl:v1.0.1@sha256:5ccf63aa71bc6cd869c7ad5761dc0929343f0cf6e35b54d3fbef2db688fd2eff
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:24bda497dd984b7c18289b8873803e7c5fd8dcd19378a9c3878fcc3aa149594c
+    vnd.docker.reference.type:   attestation-manifest
+               
+  Name:        ghcr.io/shivannbajaj/stockflow-etl:v1.0.1@sha256:113504f731d1a2f1a89a254b8ba7592a7bf6059f2ee0e81450a2c179bb7cfbb3
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:9a27de40ab349dd0783d530ad98b124f69158bfaa748f6159bd10fc20e8e15b9
+    vnd.docker.reference.type:   attestation-manifest
