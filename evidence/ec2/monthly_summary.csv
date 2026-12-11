@@ -1,0 +1,4 @@
+symbol,month,first_price,last_price,price_change_pct,avg_volume,observations
+DEMO_A,2025-01,100.0000,110.2500,10.25,2000.00,3
+DEMO_A,2025-02,121.2750,133.4025,10.00,5000.00,2
+DEMO_B,2025-01,200.0000,190.0000,-5.00,5000.00,2

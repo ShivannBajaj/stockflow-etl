@@ -1,0 +1,8 @@
+{
+  "records_read": 10,
+  "records_rejected": 2,
+  "duplicates_removed": 1,
+  "daily_records_written": 7,
+  "monthly_records_written": 3,
+  "elapsed_seconds": 0.088834
+}

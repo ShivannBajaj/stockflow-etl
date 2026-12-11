@@ -1,0 +1,4 @@
+x86_64
+Docker version 29.10.2, build 57d3ebd
+Fri Dec 11 05:52:34 UTC 2026
+["ghcr.io/shivannbajaj/stockflow-etl@sha256:b76b5da39006f017c34378c0e12215ad55b1c93feb8a83d7efd325fc664bac93"] linux/amd64
