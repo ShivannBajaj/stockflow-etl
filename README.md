@@ -6,7 +6,7 @@ DS 2022 | Fall 2026 | University of Virginia
 
 ## Data Source
 
-The project uses the [S&P 500 Stocks dataset](https://www.kaggle.com/datasets/andrewmvd/sp-500-stocks) from Kaggle.
+The project uses the **S&P 500 Stocks dataset** (https://www.kaggle.com/datasets/andrewmvd/sp-500-stocks) from Kaggle.
 
 A small synthetic sample with the same column structure is included in `data/sample_prices.csv` for testing and reproducibility.
 
