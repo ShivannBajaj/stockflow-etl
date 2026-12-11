@@ -10,24 +10,18 @@ REQUIRED_COLUMNS = ["Date", "Symbol", "Adj Close", "Volume"]
 
 
 def extract(input_path):
-    """Read the CSV and check for required columns."""
-    data = pd.read_csv(
-        input_path, dtype="string", keep_default_na=False
-    )
+    """Read the CSV and check the required columns."""
+    data = pd.read_csv(input_path, dtype=str)
 
-    missing = [
-        col for col in REQUIRED_COLUMNS
-        if col not in data.columns
-    ]
-
-    if missing:
-        raise ValueError(f"Missing required columns: {missing}")
+    for column in REQUIRED_COLUMNS:
+        if column not in data.columns:
+            raise ValueError(f"Missing required column: {column}")
 
     return data[REQUIRED_COLUMNS].copy()
 
 
 def transform(data):
-    """Clean daily observations and create monthly summaries."""
+    """Clean the data and calculate daily and monthly changes."""
     records_read = len(data)
 
     daily = data.rename(columns={
@@ -37,87 +31,74 @@ def transform(data):
         "Volume": "volume"
     }).copy()
 
-    # Standardize dates, symbols and numeric values.
-    dates = daily["date"].str.strip()
-
+    # Convert columns to the correct data types.
     daily["date"] = pd.to_datetime(
-        dates.where(
-            dates.str.fullmatch(r"\d{4}-\d{2}-\d{2}")
-        ),
-        format="%Y-%m-%d",
-        errors="coerce"
+        daily["date"], format="%Y-%m-%d", errors="coerce"
     )
-
     daily["symbol"] = daily["symbol"].str.strip().str.upper()
-
-    for col in ["adj_close", "volume"]:
-        daily[col] = pd.to_numeric(
-            daily[col], errors="coerce"
-        ).astype("float64")
-
-    # Reject invalid or incomplete observations.
-    valid = (
-        daily["date"].notna()
-        & daily["symbol"].notna()
-        & daily["symbol"].ne("")
-        & daily["adj_close"].gt(0)
-        & daily["adj_close"].lt(float("inf"))
-        & daily["volume"].between(0, 2**53 - 1)
-        & daily["volume"].mod(1).eq(0)
+    daily["adj_close"] = pd.to_numeric(
+        daily["adj_close"], errors="coerce"
+    )
+    daily["volume"] = pd.to_numeric(
+        daily["volume"], errors="coerce"
     )
 
-    daily = daily.loc[valid].copy()
+    # Remove missing and invalid records.
+    daily = daily.replace(
+        [float("inf"), float("-inf")], float("nan")
+    )
+    daily = daily.dropna()
+
+    daily = daily[
+        (daily["symbol"] != "")
+        & (daily["adj_close"] > 0)
+        & (daily["volume"] >= 0)
+        & (daily["volume"] % 1 == 0)
+    ].copy()
+
     records_rejected = records_read - len(daily)
 
-    daily["volume"] = daily["volume"].astype("int64")
-
-    # Remove identical observations.
-    before_duplicates = len(daily)
+    # Remove duplicate records.
+    before = len(daily)
     daily = daily.drop_duplicates()
-    duplicates_removed = before_duplicates - len(daily)
+    duplicates_removed = before - len(daily)
 
-    if daily.duplicated(subset=["symbol", "date"]).any():
-        raise ValueError(
-            "Conflicting records for the same symbol and date"
-        )
+    if daily.duplicated(["symbol", "date"]).any():
+        raise ValueError("Conflicting records for the same stock and date")
 
     if daily.empty:
-        raise ValueError(
-            "No valid observations remain after cleaning"
-        )
+        raise ValueError("No valid records remain")
 
-    daily = daily.sort_values(
-        ["symbol", "date"]
-    ).reset_index(drop=True)
+    daily["volume"] = daily["volume"].astype(int)
 
-    # Calculate price changes separately for each stock.
+    # Sort observations and calculate price changes.
+    daily = daily.sort_values(["symbol", "date"])
     daily["daily_change_pct"] = (
-        daily.groupby("symbol")["adj_close"]
-        .pct_change(fill_method=None) * 100
+        daily.groupby("symbol")["adj_close"].pct_change() * 100
     )
 
-    # Group observations by stock and calendar month.
-    monthly = (
-        daily.assign(
-            month=daily["date"].dt.strftime("%Y-%m")
-        )
-        .groupby(["symbol", "month"], as_index=False)
-        .agg(
-            first_price=("adj_close", "first"),
-            last_price=("adj_close", "last"),
-            avg_volume=("volume", "mean"),
-            observations=("adj_close", "size")
-        )
+    # Create monthly summaries.
+    daily["month"] = daily["date"].dt.strftime("%Y-%m")
+
+    monthly = daily.groupby(
+        ["symbol", "month"], as_index=False
+    ).agg(
+        first_price=("adj_close", "first"),
+        last_price=("adj_close", "last"),
+        avg_volume=("volume", "mean"),
+        observations=("adj_close", "count")
     )
 
     monthly["price_change_pct"] = (
-        monthly["last_price"] / monthly["first_price"] - 1
-    ) * 100
+        (monthly["last_price"] / monthly["first_price"] - 1) * 100
+    )
 
     monthly = monthly[[
         "symbol", "month", "first_price", "last_price",
         "price_change_pct", "avg_volume", "observations"
     ]]
+
+    daily = daily.drop(columns=["month"])
 
     metrics = {
         "records_read": records_read,
@@ -131,63 +112,48 @@ def transform(data):
 
 
 def load(daily, monthly, output_dir):
-    """Save the processed data as CSV files."""
+    """Save the cleaned data and monthly summaries."""
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    daily_output = daily.copy()
-    monthly_output = monthly.copy()
+    daily = daily.copy()
+    monthly = monthly.copy()
 
-    daily_output["date"] = (
-        daily_output["date"].dt.strftime("%Y-%m-%d")
+    daily["adj_close"] = daily["adj_close"].map("{:.4f}".format)
+
+    daily["daily_change_pct"] = (
+        daily["daily_change_pct"].map("{:.2f}".format)
     )
+    daily["daily_change_pct"] = daily["daily_change_pct"].replace("nan", "")
 
-    daily_output["adj_close"] = daily_output["adj_close"].map(
-        lambda value: f"{value:.4f}"
-    )
+    for column in ["first_price", "last_price"]:
+        monthly[column] = monthly[column].map("{:.4f}".format)
 
-    daily_output["daily_change_pct"] = (
-        daily_output["daily_change_pct"].map(
-            lambda value: "" if pd.isna(value) else f"{value:.2f}"
-        )
-    )
+    for column in ["price_change_pct", "avg_volume"]:
+        monthly[column] = monthly[column].map("{:.2f}".format)
 
-    for col in ["first_price", "last_price"]:
-        monthly_output[col] = monthly_output[col].map(
-            lambda value: f"{value:.4f}"
-        )
-
-    for col in ["price_change_pct", "avg_volume"]:
-        monthly_output[col] = monthly_output[col].map(
-            lambda value: f"{value:.2f}"
-        )
-
-    daily_output.to_csv(
+    daily.to_csv(
         output_dir / "cleaned_daily.csv",
-        index=False
+        index=False,
+        date_format="%Y-%m-%d"
     )
 
-    monthly_output.to_csv(
-        output_dir / "monthly_summary.csv",
-        index=False
+    monthly.to_csv(
+        output_dir / "monthly_summary.csv", index=False
     )
 
 
 def run_pipeline(input_path, output_dir):
-    """Run the pipeline and record execution metrics."""
+    """Run the three ETL stages and save execution metrics."""
     start = time.perf_counter()
 
     data = extract(input_path)
     daily, monthly, metrics = transform(data)
     load(daily, monthly, output_dir)
 
-    metrics["elapsed_seconds"] = round(
-        time.perf_counter() - start, 6
-    )
+    metrics["elapsed_seconds"] = round(time.perf_counter() - start, 6)
 
-    metrics_path = Path(output_dir) / "run_metrics.json"
-
-    with metrics_path.open("w") as file:
+    with open(Path(output_dir) / "run_metrics.json", "w") as file:
         json.dump(metrics, file, indent=2)
         file.write("\n")
 
@@ -197,21 +163,9 @@ def run_pipeline(input_path, output_dir):
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Clean and summarize historical stock price data."
-    )
-
-    parser.add_argument(
-        "--input",
-        default="data/sample_prices.csv",
-        help="Path to the input CSV"
-    )
-
-    parser.add_argument(
-        "--output",
-        default="output",
-        help="Directory for the generated results"
-    )
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", default="data/sample_prices.csv")
+    parser.add_argument("--output", default="output")
 
     args = parser.parse_args()
     run_pipeline(args.input, args.output)

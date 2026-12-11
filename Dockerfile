@@ -2,6 +2,7 @@ FROM python:3.13-slim
 
 LABEL org.opencontainers.image.title="StockFlow ETL"
 LABEL org.opencontainers.image.description="Containerized stock price data pipeline"
+LABEL org.opencontainers.image.source="https://github.com/ShivannBajaj/stockflow-etl"
 
 WORKDIR /app
 

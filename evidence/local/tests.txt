@@ -1,19 +1,15 @@
 ============================= test session starts ==============================
 platform linux -- Python 3.13.18, pytest-8.3.5, pluggy-1.7.0 -- /usr/local/bin/python
 rootdir: /app
-collecting ... collected 12 items
+collecting ... collected 8 items
 
-tests/test_pipeline.py::test_extract_known_input PASSED                  [  8%]
-tests/test_pipeline.py::test_extract_missing_column PASSED               [ 16%]
-tests/test_pipeline.py::test_standardize_data_types PASSED               [ 25%]
-tests/test_pipeline.py::test_missing_and_invalid_records PASSED          [ 33%]
-tests/test_pipeline.py::test_remove_duplicates PASSED                    [ 41%]
-tests/test_pipeline.py::test_conflicting_duplicates PASSED               [ 50%]
-tests/test_pipeline.py::test_daily_price_changes PASSED                  [ 58%]
-tests/test_pipeline.py::test_price_changes_by_stock PASSED               [ 66%]
-tests/test_pipeline.py::test_monthly_summary PASSED                      [ 75%]
-tests/test_pipeline.py::test_load_output PASSED                          [ 83%]
-tests/test_pipeline.py::test_complete_pipeline PASSED                    [ 91%]
-tests/test_pipeline.py::test_execution_metrics PASSED                    [100%]
+tests/test_pipeline.py::test_extract PASSED                              [ 12%]
+tests/test_pipeline.py::test_invalid_records PASSED                      [ 25%]
+tests/test_pipeline.py::test_duplicates PASSED                           [ 37%]
+tests/test_pipeline.py::test_daily_changes PASSED                        [ 50%]
+tests/test_pipeline.py::test_monthly_summary PASSED                      [ 62%]
+tests/test_pipeline.py::test_load PASSED                                 [ 75%]
+tests/test_pipeline.py::test_complete_pipeline PASSED                    [ 87%]
+tests/test_pipeline.py::test_metrics PASSED                              [100%]
 
-============================== 12 passed in 0.20s ==============================
+============================== 8 passed in 0.25s ===============================

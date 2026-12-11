@@ -1,6 +1,5 @@
 Both output CSV files match expected results exactly.
 CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
-total 24
--rw-r--r--  1 shivannbajaj  staff   300B Dec 10 23:26 cleaned_daily.csv
--rw-r--r--  1 shivannbajaj  staff   224B Dec 10 23:26 monthly_summary.csv
--rw-r--r--  1 shivannbajaj  staff   170B Dec 10 23:26 run_metrics.json
+-rw-r--r--  1 shivannbajaj  staff   300B Dec 10 23:52 output/cleaned_daily.csv
+-rw-r--r--  1 shivannbajaj  staff   224B Dec 10 23:52 output/monthly_summary.csv
+-rw-r--r--  1 shivannbajaj  staff   170B Dec 10 23:52 output/run_metrics.json
